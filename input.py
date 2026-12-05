@@ -86,6 +86,10 @@ class CameraInput:
 
                 elif key in ("q", "Q"):
                     return "QUIT"
+                
+                elif key in ("s", "S"):
+                    return "SHUTTER"
+                
 
         return None
 
