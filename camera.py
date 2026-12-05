@@ -81,27 +81,16 @@ wifi_enabled = False
 
 def take_photo():
 
-    timestamp = datetime.now().strftime(
-        "IMG_%Y%m%d_%H%M%S"
-    )
 
-    jpg_path = os.path.join(
-        PHOTO_DIR,
-        timestamp + ".jpg"
-    )
+    timestamp = datetime.now().strftime("IMG_%Y%m%d_%H%M%S")
 
-    #dng_path = os.path.join(
-    #    PHOTO_DIR,
-    #    timestamp + ".dng"
-    #)
+    jpg_path = os.path.join(PHOTO_DIR, timestamp + ".jpg")
+    dng_path = os.path.join(PHOTO_DIR, timestamp + ".dng")
 
     print()
-    print("Capturing JPEG:")
-    print(jpg_path)
+    print("Capture mode:", capture_modes[capture_mode_index])
 
-
-    # Create high-resolution still configuration
-
+    # Create high-resolution still configuration with RAW enabled
     still_config = picam2.create_still_configuration(
         main={
             "size": (4608, 2592),
@@ -110,34 +99,45 @@ def take_photo():
         raw={}
     )
 
+    request = None
 
-    # Switch to still mode
+    try:
+        # Switch to still mode
+        picam2.switch_mode(still_config)
 
-    picam2.switch_mode(still_config)
+        # Capture one request so JPEG and DNG use the same exposure
+        request = picam2.capture_request()
 
+        # JPEG only
+        if capture_mode_index == 0:
+            request.save("main", jpg_path)
+            print("Saved JPEG:", jpg_path)
 
-    # Save JPEG
+        # DNG only
+        elif capture_mode_index == 1:
+            request.save_dng(dng_path)
+            print("Saved DNG:", dng_path)
 
-    picam2.capture_file(jpg_path)
+        # JPEG + DNG
+        elif capture_mode_index == 2:
+            request.save("main", jpg_path)
+            request.save_dng(dng_path)
+
+            print("Saved JPEG:", jpg_path)
+            print("Saved DNG:", dng_path)
+
+    finally:
+        if request is not None:
+            request.release()
+
+        # Always return to preview mode
+        picam2.switch_mode(preview_config)
+
+    # Refresh gallery
     gallery.refresh()
 
-    # Capture RAW
-
-    #raw = picam2.capture_array("raw")
-
-    #with open(dng_path, "wb") as f:
-
-    #    f.write(raw.tobytes())
-
-
-    print("Saved:")
-    print(jpg_path)
-    #print(dng_path)
-
-    # Display Saved image on preview screen
-    saved_image = Image.new("RGB", (320,240), "black")
-
-    
+    # Display saved confirmation
+    saved_image = Image.new("RGB", (320, 240), "black")
 
     draw = ImageDraw.Draw(saved_image)
     text = "PHOTO SAVED"
@@ -149,19 +149,12 @@ def take_photo():
     x = (320 - text_width) // 2
     y = (240 - text_height) // 2
 
-    draw.text(
-        (x, y),
-        text,
-        fill="white"
-    )
+    draw.text((x, y), text, fill="white")
 
     display.show(saved_image)
 
-    time.sleep(1) # Wait 1 second before returning back
+    time.sleep(1)
 
-    # Return to preview
-
-    picam2.switch_mode(preview_config)
 
 
 # -----------------------------
