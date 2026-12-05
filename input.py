@@ -3,6 +3,7 @@ import select
 import termios
 import tty
 from gpiozero import Button
+import time
 
 """
 GPIO 26: Shutter
@@ -51,18 +52,22 @@ class CameraInput:
 
         if self.shutter.is_pressed:
             self.shutter.wait_for_release()
+            time.sleep(0.05)
             return "SHUTTER"
 
         if self.select.is_pressed:
             self.select.wait_for_release()
+            time.sleep(0.05)
             return "SELECT"
 
         if self.left.is_pressed:
             self.left.wait_for_release()
+            time.sleep(0.05)
             return "LEFT"
 
         if self.right.is_pressed:
             self.right.wait_for_release()
+            time.sleep(0.05)
             return "RIGHT"
 
         # Only check keyboard when a terminal is available
