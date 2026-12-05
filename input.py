@@ -26,25 +26,25 @@ class CameraInput:
         self.shutter = Button(
             26,
             pull_up=True,
-            bounce_time=0.1
+            bounce_time=0.25
         )
 
         self.select = Button(
             22,
             pull_up=True,
-            bounce_time=0.1
+            bounce_time=0.25
         )
 
         self.left = Button(
             19,
             pull_up=True,
-            bounce_time=0.1
+            bounce_time=0.25
         )
 
         self.right = Button(
             23,
             pull_up=True,
-            bounce_time=0.1
+            bounce_time=0.25
         )
 
     def get_command(self):
