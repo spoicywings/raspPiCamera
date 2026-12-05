@@ -67,6 +67,14 @@ screen_changed = True
 power_menu_index = 1  # 0 = YES, 1 = NO
 shutdown_requested = False
 
+# Settings
+settings_index = 0
+
+capture_modes = ["JPEG", "DNG", "JPEG + DNG"]
+capture_mode_index = 0
+
+wifi_enabled = False
+
 # -----------------------------
 # Take photo
 # -----------------------------
@@ -458,28 +466,95 @@ try:
                 "black"
             )
 
-            if battery_status is not None:
-                battery_renderer.draw(
-                settings_image,
-                battery_status["percent"],
-                charging=battery_status["current"] > 0.001
-            )
-
             draw = ImageDraw.Draw(settings_image)
 
+            # Settings menu items
+            settings_items = [
+                "CAPTURE MODE",
+                "NETWORK INTERFACE",
+                "BACK"
+            ]
+
+            # Draw title
             draw.text(
-                (110, 110),
+                (10, 10),
                 "SETTINGS",
                 fill="white"
             )
 
+            # Current setting values
+            capture_text = capture_modes[capture_mode_index]
+            wifi_text = "ON" if wifi_enabled else "OFF"
+
+            values = [
+                capture_text,
+                wifi_text,
+                ""
+            ]
+
+            # Draw menu
+            for i, item in enumerate(settings_items):
+
+                y = 65 + i * 45
+
+                # Highlight selected item
+                if i == settings_index:
+
+                    draw.rectangle(
+                        (5, y - 5, 315, y + 25),
+                        fill=(40, 40, 40)
+                    )
+
+                draw.text(
+                    (15, y),
+                    item,
+                    fill="white"
+                )
+
+                draw.text(
+                    (220, y),
+                    values[i],
+                    fill="white"
+                )
+
+            # Battery indicator
+            if battery_status is not None:
+                battery_renderer.draw(
+                    settings_image,
+                    battery_status["percent"],
+                    charging=battery_status["current"] > 0.001
+                )
+
             display.show(settings_image)
 
+            # Handle navigation
+            if command == "LEFT":
 
-            if command == "SELECT":
+                settings_index = (settings_index - 1) % 3
 
-                current_screen = Screen.PREVIEW
-                screen_changed = True
+            elif command == "RIGHT":
+
+                settings_index = (settings_index + 1) % 3
+
+            elif command == "SELECT":
+
+                if settings_index == 0:
+
+                    # Cycle capture mode
+                    capture_mode_index = (
+                        capture_mode_index + 1
+                    ) % len(capture_modes)
+
+                elif settings_index == 1:
+
+                    # Wi-Fi toggle will be implemented next
+                    pass
+
+                elif settings_index == 2:
+
+                    # Return to preview
+                    current_screen = Screen.PREVIEW
+                    screen_changed = True
 
 
         # -------------------------
